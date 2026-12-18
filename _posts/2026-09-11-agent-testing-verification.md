@@ -5,7 +5,9 @@ description: "AI 코딩 에이전트 테스트가 형식에 머무는 이유와 
 date: 2026-09-11 12:00:00 +0900
 categories: [security]
 tags: [AI에이전트, 테스트자동화, 코드품질, TDD, 보안테스트]
-image: agent-testing-verification/agent-testing-verification-1.png
+image: agent-testing-verification/agent-testing-verification-1.webp
+image_width: 1672
+image_height: 941
 lang: ko
 published: true
 ---
@@ -18,7 +20,22 @@ AI 코딩 에이전트에게 테스트를 맡기는 팀이 늘었지만, 테스�
 
 테스트 파이프라인을 떠올릴 때 화면에 보이는 것은 보통 테스트 수, 통과율, 커버리지다. 하지만 진짜 질문은 조금 다르다. “이 테스트가 틀린 구현을 통과시키지 않을 수 있는가?”다. 이 질문을 놓치면 테스트는 품질 장치가 아니라 작업 완료를 표시하는 체크리스트가 된다.
 
-![AI 코딩 에이전트 테스트와 독립 검증에서 숨은 결함을 찾는 흐름](/static/img/posts/agent-testing-verification/agent-testing-verification-1.png){: .wd100}
+<picture>
+  <source
+    type="image/webp"
+    srcset="/static/img/posts/agent-testing-verification/agent-testing-verification-1-400.webp 400w,
+            /static/img/posts/agent-testing-verification/agent-testing-verification-1-800.webp 800w,
+            /static/img/posts/agent-testing-verification/agent-testing-verification-1.webp 1672w"
+    sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px">
+  <img
+    src="/static/img/posts/agent-testing-verification/agent-testing-verification-1.webp"
+    alt="AI 코딩 에이전트 테스트와 독립 검증에서 숨은 결함을 찾는 흐름"
+    width="1672"
+    height="941"
+    class="wd100"
+    loading="lazy"
+    decoding="async">
+</picture>
 
 ## 테스트를 시켰다는 말과 검증이 된다는 말은 다르다
 
@@ -105,7 +122,22 @@ it("재시도해도 같은 멱등 키는 거래를 한 번만 만든다", async 
 
 이 체크리스트를 통과하지 못한 테스트는 숫자를 늘리기 전에 멈춘다. 테스트를 더 생성하는 것이 아니라 판정 기준을 더 명확히 하는 쪽이 먼저다.
 
-![계약 기반 검증과 변형 테스트로 AI 에이전트의 경계 조건을 확인하는 장면](/static/img/posts/agent-testing-verification/agent-testing-verification-2.png){: .wd100}
+<picture>
+  <source
+    type="image/webp"
+    srcset="/static/img/posts/agent-testing-verification/agent-testing-verification-2-400.webp 400w,
+            /static/img/posts/agent-testing-verification/agent-testing-verification-2-800.webp 800w,
+            /static/img/posts/agent-testing-verification/agent-testing-verification-2.webp 1672w"
+    sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px">
+  <img
+    src="/static/img/posts/agent-testing-verification/agent-testing-verification-2.webp"
+    alt="계약 기반 검증과 변형 테스트로 AI 에이전트의 경계 조건을 확인하는 장면"
+    width="1672"
+    height="941"
+    class="wd100"
+    loading="lazy"
+    decoding="async">
+</picture>
 
 ## 보안 테스트는 위험도와 독립성을 붙여야 한다
 

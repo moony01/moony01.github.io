@@ -52,8 +52,8 @@
 <meta property="og:url" content="{{ seo_url | escape }}">
 <meta property="og:image" content="{{ seo_image_url | escape }}">
 <meta property="og:image:alt" content="{{ seo_image_alt | escape }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image:width" content="{{ page.image_width | default: 1200 }}">
+<meta property="og:image:height" content="{{ page.image_height | default: 630 }}">
 {% assign og_locale = 'ko_KR' %}
 {% if seo_lang == 'en' %}{% assign og_locale = 'en_US' %}{% endif %}
 <meta property="og:locale" content="{{ og_locale }}">
