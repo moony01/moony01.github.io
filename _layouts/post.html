@@ -26,6 +26,8 @@ layout: default
   {% assign img_ext = page.image | split: '.' | last %}
   {% assign img_base = page.image | replace: '.png', '' | replace: '.jpg', '' | replace: '.jpeg', '' | replace: '.gif', '' | replace: '.webp', '' %}
   {% assign img_mime = img_ext %}
+  {% assign img_width = page.image_width | default: 1200 %}
+  {% assign img_height = page.image_height | default: 630 %}
   {% if img_ext == 'jpg' %}{% assign img_mime = 'jpeg' %}{% endif %}
   <div class="post-article__featured-image">
     <picture>
@@ -33,17 +35,20 @@ layout: default
         type="image/webp"
         srcset="/static/img/posts/{{ img_base }}-400.webp 400w,
                /static/img/posts/{{ img_base }}-800.webp 800w,
-               /static/img/posts/{{ img_base }}.webp 1200w"
+               /static/img/posts/{{ img_base }}.webp {{ img_width }}w"
         sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px">
+      {% unless img_ext == 'webp' %}
       <source
         type="image/{{ img_mime }}"
         srcset="/static/img/posts/{{ img_base }}-400.{{ img_ext }} 400w,
                /static/img/posts/{{ img_base }}-800.{{ img_ext }} 800w,
-               /static/img/posts/{{ page.image }} 1200w"
+               /static/img/posts/{{ page.image }} {{ img_width }}w"
         sizes="(max-width: 640px) 400px, (max-width: 1024px) 800px, 1200px">
+      {% endunless %}
       <img
         src="/static/img/posts/{{ page.image }}"
         alt="{{ page.title }}"
+        {% if page.image_width and page.image_height %}width="{{ img_width }}" height="{{ img_height }}"{% endif %}
         loading="lazy"
         decoding="async">
     </picture>
