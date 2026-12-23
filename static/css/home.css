@@ -795,6 +795,10 @@ body.home-page .container {
   margin: 0;
 }
 
+.footer-enhanced__app {
+  margin-top: 12px;
+}
+
 .footer-enhanced__heading {
   font-size: 14px;
   font-weight: 700;
@@ -828,6 +832,15 @@ body.home-page .container {
 .footer-enhanced__links a:hover {
   color: #fff !important;
   text-decoration: none !important;
+}
+
+.footer-enhanced__links a.footer-enhanced__privacy-link {
+  min-height: 44px;
+}
+
+.footer-enhanced__links a.footer-enhanced__privacy-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
 }
 
 .footer-enhanced__links .fa {
