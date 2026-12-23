@@ -834,11 +834,13 @@ body.home-page .container {
   text-decoration: none !important;
 }
 
-.footer-enhanced__links a.footer-enhanced__privacy-link {
+.footer-enhanced__links a.footer-enhanced__privacy-link,
+.footer-enhanced__links a.footer-enhanced__workspace-link {
   min-height: 44px;
 }
 
-.footer-enhanced__links a.footer-enhanced__privacy-link:focus-visible {
+.footer-enhanced__links a.footer-enhanced__privacy-link:focus-visible,
+.footer-enhanced__links a.footer-enhanced__workspace-link:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
