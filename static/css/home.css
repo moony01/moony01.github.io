@@ -782,6 +782,10 @@ body.home-page .container {
   border: none !important;
 }
 
+.subpage .footer-enhanced__logo {
+  background: #fff;
+}
+
 .footer-enhanced__brand-name {
   font-size: 18px;
   font-weight: 700;

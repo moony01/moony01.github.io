@@ -1505,19 +1505,6 @@ body.portfolio-hub .footer-enhanced {
   padding: 22px;
 }
 
-.products-page__text-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 8px;
-  background: #f7f4ee;
-  color: #1d4ed8;
-  font-size: 16px;
-  font-weight: 900;
-}
-
 @media (max-width: 820px) {
   .portfolio-book--web {
     padding-right: 16px;

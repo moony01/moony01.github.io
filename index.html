@@ -2,7 +2,9 @@
 layout: home
 ---
 
-<main>
+{% assign home_page_number = paginator.page | default: 1 %}
+<main id="main-content">
+{% if home_page_number == 1 %}
 <!-- ===== 1. HERO SECTION ===== -->
 <section class="hero-section">
   <div class="hero-section__code-bg" aria-hidden="true">
@@ -11,7 +13,7 @@ layout: home
   <div class="hero-section__inner">
     <div class="hero-section__content">
       <span class="hero-section__badge">Product Studio & Tech Blog</span>
-      <h1 class="hero-section__title">Build &amp; Share,<br>Moony01 Studio</h1>
+      <h1 class="hero-section__title">Build &amp; Share,<br>{{ site.data.branding.name | escape }}</h1>
       <p class="hero-section__subtitle">소프트웨어 개발과 IT 혁신을 위한 기술 지식을 공유합니다. AI, 보안, 인프라, 그리고 재밌는 프로덕트까지.</p>
       <div class="hero-section__cta-group">
         <a href="#blog" class="hero-cta hero-cta--primary">블로그 보기 &darr;</a>
@@ -22,25 +24,22 @@ layout: home
   <span class="hero-section__scroll-cue" aria-hidden="true"></span>
 </section>
 
-<!-- ===== ADSENSE ===== -->
-<div class="home-adsense">
-  {% include blog-main.html %}
-</div>
+{% include home-products.html %}
+{% endif %}
 
 <!-- ===== 2. BLOG SECTION ===== -->
 <section class="blog-section" id="blog">
   <div class="blog-section__inner">
-    <span class="home-section-label">Blog</span>
-    <h2 class="home-section-title">Latest Posts</h2>
+    <h2 class="home-section-title">Blog</h2>
 
     <!-- Category Filter Tabs -->
-    <div class="category-filter">
-      <button type="button" class="category-filter__btn category-filter__btn--active" data-filter="all">전체</button>
-      <button type="button" class="category-filter__btn" data-filter="ai">AI</button>
-      <button type="button" class="category-filter__btn" data-filter="security">Security</button>
-      <button type="button" class="category-filter__btn" data-filter="infra">Infra</button>
-      <button type="button" class="category-filter__btn" data-filter="javascript">JavaScript</button>
-      <button type="button" class="category-filter__btn" data-filter="others">기타</button>
+    <div class="category-filter" role="group" aria-label="블로그 카테고리">
+      <button type="button" class="category-filter__btn category-filter__btn--active" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="category-filter__btn" data-filter="ai" aria-pressed="false">AI</button>
+      <button type="button" class="category-filter__btn" data-filter="security" aria-pressed="false">Security</button>
+      <button type="button" class="category-filter__btn" data-filter="infra" aria-pressed="false">Infra</button>
+      <button type="button" class="category-filter__btn" data-filter="javascript" aria-pressed="false">JavaScript</button>
+      <button type="button" class="category-filter__btn" data-filter="others" aria-pressed="false">기타</button>
     </div>
 
     {% assign all_posts = paginator.posts %}
@@ -132,6 +131,10 @@ layout: home
   </div>
 </section>
 
+<!-- ===== ADSENSE ===== -->
+<div class="home-adsense">
+  {% include blog-main.html %}
+</div>
 </main>
 
 

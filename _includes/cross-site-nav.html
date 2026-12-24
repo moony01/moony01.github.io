@@ -21,23 +21,23 @@
   </button>
   <!-- 링크들 -->
   <div class="cross-site-links" id="crossSiteLinks">
-    <!-- Moony01 Studio (현재 사이트 - Primary) -->
+    <!-- Moony01 (현재 사이트 - Primary) -->
     <a href="/" class="cross-site-link primary">
       <span class="link-icon">
         <img
-          src="/static/img/blog-logo.svg"
+          src="{{ site.data.branding.logo | relative_url }}"
           width="28"
           height="28"
-          alt="Moony01 Studio"
+          alt=""
         />
       </span>
-      <span class="link-label">Moony01 Studio</span>
-      <span class="link-label-mobile">Studio</span>
+      <span class="link-label">{{ site.data.branding.name | escape }}</span>
+      <span class="link-label-mobile">{{ site.data.branding.name | escape }}</span>
     </a>
 
     <!-- K-Pop Face Test -->
     <a
-      href="/kpopface/"
+      href="https://moony01.com/kpopface/"
       class="cross-site-link"
       target="_blank"
       rel="noopener noreferrer"
@@ -56,38 +56,21 @@
 
     <!-- Mental Age Test -->
     <a
-      href="/mentalage/"
-      class="cross-site-link"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <span class="link-icon">🧠</span>
-      <span class="link-label">Mental Age Test</span>
-      <span class="link-label-mobile"></span>
-    </a>
-
-    <!-- KCL -->
-    <a
-      href="https://kclhq.com/"
+      href="https://moony01.com/mentalage/"
       class="cross-site-link"
       target="_blank"
       rel="noopener noreferrer"
     >
       <span class="link-icon">
-        <img
-          src="/static/img/kcl-logo.svg"
-          width="28"
-          height="28"
-          alt="K-Pop Company League"
-        />
+        <img src="/static/img/mental-age-logo.png" width="28" height="28" alt="">
       </span>
-      <span class="link-label">K-Pop Company League</span>
+      <span class="link-label">Mental Age Test</span>
       <span class="link-label-mobile"></span>
     </a>
 
     <!-- 상견례 얼굴상 테스트 -->
     <a
-      href="/sanggyeonrye-test/"
+      href="https://moony01.com/sanggyeonrye-test/"
       class="cross-site-link"
       target="_blank"
       rel="noopener noreferrer"
@@ -106,12 +89,14 @@
 
     <!-- Brain Type Test -->
     <a
-      href="/braintype/"
+      href="https://moony01.com/braintype/"
       class="cross-site-link"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <span class="link-icon">🧬</span>
+      <span class="link-icon">
+        <img src="/static/img/brain-type-logo.svg" width="28" height="28" alt="">
+      </span>
       <span class="link-label">Brain Type Test</span>
       <span class="link-label-mobile"></span>
     </a>
@@ -228,6 +213,10 @@
       rgba(192, 38, 211, 0.9)
     );
     color: white !important;
+  }
+
+  .cross-site-link.primary .link-icon img {
+    background: #fff;
   }
 
   .cross-site-link.primary:hover {

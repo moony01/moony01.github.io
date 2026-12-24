@@ -5,8 +5,8 @@
       <!-- About Column -->
       <div class="footer-enhanced__col">
         <div class="footer-enhanced__brand">
-          <img src="/static/img/blog-logo.svg" alt="{{ site.title }}" width="36" height="36" class="footer-enhanced__logo" />
-          <span class="footer-enhanced__brand-name">{{ site.title }}</span>
+          <img src="{{ site.data.branding.logo | relative_url }}" alt="" width="36" height="36" class="footer-enhanced__logo" />
+          <span class="footer-enhanced__brand-name">{{ site.data.branding.name | escape }}</span>
         </div>
         {% assign footer_lang = page.lang | default: site.lang | default: 'ko' %}
         {% assign footer_t = site.data.i18n[footer_lang] %}
@@ -17,9 +17,8 @@
       <div class="footer-enhanced__col">
         <h4 class="footer-enhanced__heading">Quick Links</h4>
         <ul class="footer-enhanced__links">
-          <li><a href="/kpopface/" target="_blank" rel="noopener noreferrer">K-Pop Face Test</a></li>
-          <li><a href="/mentalage/" target="_blank" rel="noopener noreferrer">Mental Age Test</a></li>
-          <li><a href="https://kclhq.com/" target="_blank" rel="noopener noreferrer">K-Pop Company League</a></li>
+          <li><a href="https://moony01.com/kpopface/" target="_blank" rel="noopener noreferrer">K-Pop Face Test</a></li>
+          <li><a href="https://moony01.com/mentalage/" target="_blank" rel="noopener noreferrer">Mental Age Test</a></li>
           <li><a href="/portfolio/">Portfolio</a></li>
           <li><a href="/">Blog</a></li>
           <li><a href="/about/">About</a></li>
@@ -38,7 +37,7 @@
       </div>
     </div>
     <div class="footer-enhanced__bottom">
-      <p>&copy; 2026 {{ site.title }}. Powered by Jekyll.</p>
+      <p>&copy; 2026 {{ site.data.branding.name | escape }}. Powered by Jekyll.</p>
     </div>
   </div>
 </footer>
