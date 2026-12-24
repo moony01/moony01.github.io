@@ -3,9 +3,9 @@
   <div class="subpage-hero__inner">
     <!-- Profile -->
     <a href="/" class="subpage-hero__logo">
-      <img src="{{ site.avatar_url }}" alt="{{ site.title }}" width="48" height="48" />
+      <img src="{{ site.avatar_url }}" alt="{{ site.data.branding.name | escape }}" width="48" height="48" />
     </a>
-    <a href="/" class="subpage-hero__title">{{ site.title }}</a>
+    <a href="/" class="subpage-hero__title">{{ site.data.branding.name | escape }}</a>
     {% assign hero_lang = page.lang | default: site.lang | default: 'ko' %}
     {% assign hero_t = site.data.i18n[hero_lang] %}
     <p class="subpage-hero__desc">{{ hero_t.site_description | default: site.description }}</p>

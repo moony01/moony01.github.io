@@ -18,8 +18,12 @@
         var category = this.getAttribute('data-filter');
 
         // Update active state
-        buttons.forEach(function (b) { b.classList.remove('category-filter__btn--active'); });
+        buttons.forEach(function (b) {
+          b.classList.remove('category-filter__btn--active');
+          b.setAttribute('aria-pressed', 'false');
+        });
         this.classList.add('category-filter__btn--active');
+        this.setAttribute('aria-pressed', 'true');
 
         // Filter cards
         cards.forEach(function (card) {

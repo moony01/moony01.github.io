@@ -4,9 +4,10 @@
 <html lang="{{ page.lang | default: site.lang | default: 'ko' }}">
   <head>
     {% include site-head.html home=true %}
+    <link rel="stylesheet" href="/static/css/hub-home.css?v={{ site.time | date: '%s' }}">
   </head>
   <body class="home-page">
-    {% include cross-site-nav.html %}
+    {% include home-header.html %}
 
     {{ content }}
 

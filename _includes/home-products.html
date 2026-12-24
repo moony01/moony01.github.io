@@ -1,0 +1,26 @@
+<section class="home-products-section" id="products" aria-labelledby="home-products-title">
+  <div class="home-products-section__surface">
+    <div class="hub-section-heading">
+      <h2 class="home-section-title" id="home-products-title">App</h2>
+    </div>
+
+    <ul class="product-list" id="home-product-list">
+      {% for product in site.data.home_products %}
+      <li class="product-list__item">
+        <a class="product-list__link" href="{{ product.url | escape }}">
+          <span class="product-list__icon product-list__icon--{{ product.artwork | escape }}" aria-hidden="true">
+            {% if product.logo %}<img src="{{ product.logo | relative_url }}" alt="" width="56" height="56">{% else %}{{ product.mark | escape }}{% endif %}
+          </span>
+          <span class="product-list__body">
+            <span class="product-list__title">{{ product.title | escape }}</span>
+            <span class="product-list__meta">
+              <span class="product-list__description">{{ product.description | escape }}</span>
+            </span>
+          </span>
+          <span class="product-list__action" aria-hidden="true">열기</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

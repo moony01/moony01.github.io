@@ -1,0 +1,32 @@
+# Dates are the dates the products were added to the hub, not release dates.
+- title: K-Pop Face Test
+  description: AI가 분석하는 나의 케이팝 얼굴상 테스트
+  url: https://moony01.com/kpopface/
+  registered: '2026-12-24'
+  artwork: kpop
+  artwork_label: K-POP FACE TEST
+  logo: /static/img/kft-logo.svg
+
+- title: Mental Age Test
+  description: 간단한 질문으로 알아보는 나의 정신연령
+  url: https://moony01.com/mentalage/
+  registered: '2026-12-24'
+  artwork: mental
+  artwork_label: MENTAL AGE TEST
+  logo: /static/img/mental-age-logo.png
+
+- title: 상견례 얼굴상 테스트
+  description: 나의 인상으로 알아보는 상견례 얼굴상
+  url: https://moony01.com/sanggyeonrye-test/
+  registered: '2026-12-24'
+  artwork: sanggyeonrye
+  artwork_label: FACE TEST
+  logo: /static/img/sgt-logo.svg
+
+- title: Brain Type Test
+  description: 가볍게 알아보고 공유하는 나의 두뇌 성향
+  url: https://moony01.com/braintype/
+  registered: '2026-12-24'
+  artwork: brain
+  artwork_label: BRAIN TYPE TEST
+  logo: /static/img/brain-type-logo.svg
