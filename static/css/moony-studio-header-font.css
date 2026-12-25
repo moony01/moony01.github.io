@@ -1,0 +1,8 @@
+/* Noto Sans KR, Latin subset. See /static/fonts/noto-sans-kr-OFL.txt. */
+@font-face {
+  font-family: 'Moony Studio Header';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../fonts/noto-sans-kr-latin.woff2') format('woff2');
+}

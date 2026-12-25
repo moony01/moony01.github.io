@@ -1,3 +1,4 @@
 name: Moony01
 author: Moony01
 logo: /static/img/moony-symbol.svg
+header_font_stylesheet: /static/css/moony-studio-header-font.css
