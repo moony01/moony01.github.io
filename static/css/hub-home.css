@@ -6,63 +6,6 @@ body.home-page {
   background: #f8f7f3;
 }
 
-.home-header {
-  background: #fff;
-  border-bottom: 1px solid #e7e4dd;
-  color: #171b22;
-  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-.home-header__inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  max-width: 1240px;
-  min-height: 68px;
-  margin: 0 auto;
-  padding: 0 max(20px, var(--home-gutter));
-}
-
-.home-header__login {
-  justify-self: start;
-  min-width: 64px;
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #626b6a;
-  font-size: 14px;
-  font-weight: 600;
-  text-align: left;
-}
-
-.home-header__login:disabled {
-  cursor: not-allowed;
-  opacity: 1;
-}
-
-.home-header__brand {
-  display: inline-flex;
-  grid-column: 2;
-  align-items: center;
-  gap: 9px;
-  min-height: 44px;
-  color: #171b22 !important;
-  font-size: 17px;
-  font-weight: 700;
-  text-decoration: none !important;
-  white-space: nowrap;
-}
-
-.home-header__brand img {
-  display: block;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 6px;
-}
-
-.home-header__brand:focus-visible,
 .product-list__link:focus-visible,
 .category-filter__btn:focus-visible {
   outline: 3px solid #087b71;
@@ -397,9 +340,6 @@ body.home-page {
 }
 
 @media (max-width: 768px) {
-  .home-header__inner { min-height: 64px; }
-  .home-header__brand { font-size: 16px; }
-  .home-header__brand img { width: 26px; height: 26px; }
   .home-page .hero-section { min-height: 0; }
   .home-page .hero-section__title { font-size: 24px; }
   .home-page .hero-section__subtitle { font-size: 14px; }

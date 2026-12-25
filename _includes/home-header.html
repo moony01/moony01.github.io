@@ -1,11 +1,10 @@
+{% assign header_brand_name = site.data.branding.name | escape -%}
 <header class="home-header">
   <div class="home-header__inner">
-    <button class="home-header__login" type="button" hidden disabled title="로그인 기능은 준비 중입니다" aria-label="로그인, 준비 중">
-      로그인
-    </button>
-    <a class="home-header__brand" href="/" aria-label="{{ site.data.branding.name | escape }} 홈">
-      <img src="{{ site.data.branding.logo | relative_url }}" alt="" width="32" height="32">
-      <span>{{ site.data.branding.name | escape }}</span>
+    <a class="home-header__brand" href="/" target="_self" lang="ko"
+       aria-label="{{ header_brand_name }} 홈" data-label-en="{{ header_brand_name }} home">
+      <img src="{{ site.data.branding.logo | escape }}" alt="" width="28" height="28">
+      <span>{{ header_brand_name }}</span>
     </a>
   </div>
 </header>
