@@ -43,6 +43,7 @@ body.home-page {
 
 .home-header__brand {
   display: inline-flex;
+  grid-column: 2;
   align-items: center;
   gap: 9px;
   min-height: 44px;
