@@ -35,8 +35,8 @@
 <meta http-equiv="content-language" content="{{ seo_lang | escape }}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="icon" type="image/svg+xml" href="{{ seo_logo_path | relative_url }}?v={{ site.time | date: '%s' }}">
-<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/static/img/favicon.ico?v={{ site.time | date: '%s' }}">
+<link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48 64x64" href="{{ '/static/img/favicon.ico' | relative_url }}">
+<link rel="icon" type="image/svg+xml" sizes="any" href="{{ '/static/img/favicon.svg' | relative_url }}">
 <title>{{ seo_title | truncate: 60 | escape }}</title>
 <meta name="author" content="{{ seo_author | escape }}">
 <meta name="description" content="{{ seo_description | escape }}">
