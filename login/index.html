@@ -1,0 +1,120 @@
+---
+layout: null
+sitemap: false
+noindex: true
+---
+<!doctype html>
+<html lang="ko" data-moony-app="home">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>로그인 · Moony01</title>
+  <link rel="icon" type="image/vnd.microsoft.icon" sizes="16x16 32x32 48x48 64x64" href="/static/img/favicon.ico">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="/static/img/favicon.svg">
+  <link rel="stylesheet" href="/static/css/moony-studio-header-font.css">
+  <link rel="stylesheet" href="/static/css/font-awesome.min.css">
+  <link rel="stylesheet" href="/static/css/home.css">
+  <link rel="stylesheet" href="/static/css/hub-home.css">
+  <style>
+    {% include home-header.css account=true %}
+    * { box-sizing:border-box }
+    body.home-page { display:flex; flex-direction:column; min-height:100vh; min-height:100dvh;
+      margin:0; background:#f6f3ec; color:#171b22; font:16px/1.55 system-ui,sans-serif }
+    main { flex:1; color:#171b22;
+      font:400 16px/1.6 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",
+        "Noto Sans CJK KR","Moony Studio Header",system-ui,sans-serif;
+      word-break:keep-all; overflow-wrap:anywhere }
+    .panel { width:min(416px, calc(100% - 40px)); margin-inline:auto; padding-block:clamp(32px,6vh,64px) 64px }
+    h1 { font-size:28px; font-weight:750; line-height:1.25; margin:0 0 24px }
+    main [hidden],main p:empty { display:none!important }
+    main button { cursor:pointer; font:inherit; border:0; background:transparent; color:#163f9f; min-height:44px }
+    main :focus-visible { outline:3px solid #245cb5; outline-offset:3px }
+    .providers { display:grid; grid-template-columns:minmax(0,1fr); gap:12px }
+    .provider { display:flex; align-items:center; justify-content:center; gap:10px;
+      width:100%; min-width:0; min-height:50px; padding:0 12px; border:1px solid transparent }
+    .provider img { display:block; flex:none; max-width:100%; object-fit:contain }
+    #google { background:#fff; border-color:#747775; border-radius:4px; color:#1f1f1f;
+      font:500 14px/20px "Google Sans","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif }
+    #kakao { background:#fee500; border-radius:12px; color:#191919 }
+    @media (hover:hover) {
+      #google:hover:enabled { background:#f8f9fa }
+      #kakao:hover:enabled { border-color:#8e7b00 }
+    }
+    .providers .provider:active:enabled { outline:2px solid #171b22; outline-offset:0 }
+    legend,.sr-only { position:absolute; inline-size:1px; block-size:1px; padding:0; border:0;
+      overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    fieldset { min-inline-size:0; padding:0; border:0; margin:0 0 4px }
+    .choices { display:flex; align-items:center; column-gap:24px; flex-wrap:wrap }
+    .choices label { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding-inline-end:4px;
+      font-size:15px; color:#3f4753; cursor:pointer; white-space:nowrap }
+    .choices label:has(:checked) { color:#171b22; font-weight:700 }
+    .choices input { width:17px; height:17px; flex:none; margin:0; accent-color:#245cb5 }
+    .choices input:focus-visible { outline-width:2px; outline-offset:2px }
+    .choices label:has(:disabled),main button:disabled { opacity:.65; cursor:not-allowed }
+    #mode-detail { display:none }
+    fieldset:has(input[value="real"]:checked) #mode-detail {
+      display:block; position:static; inline-size:auto; block-size:auto; overflow:visible;
+      clip-path:none; white-space:normal; margin-top:6px; font-size:14px; color:#3f4753 }
+    #mode-info,#pending,#recovery,main [role=alert] { margin:12px 0 0; font-size:14px; color:#3f4753 }
+    main [role=alert] { color:#b42318; font-weight:700 }
+    #recovery { margin-top:4px }
+    .panel[aria-busy=true] :is(button,.choices label) { cursor:wait }
+    /* The existing handler sets the localized button text. Overlay the icon without intercepting taps. */
+    .back-row { display:grid; grid-template-columns:36px; place-items:center;
+      max-width:1240px; margin-inline:auto; padding:8px clamp(20px,3vw,40px); color:#171b22 }
+    #cancel { grid-area:1/1; width:44px; height:44px; min-height:44px; padding:0; font-size:0 }
+    #cancel + svg { grid-area:1/1; pointer-events:none; box-sizing:content-box; padding:7px;
+      border:1px solid #747d89; border-radius:6px; background:#fffdf8 }
+    #cancel:disabled + svg { opacity:.65 }
+    #cancel:focus-visible { outline:none }
+    #cancel:focus-visible + svg { outline:2px solid #245cb5; outline-offset:2px }
+    @media (hover:hover) {
+      #cancel:hover:enabled + svg { border-color:#3f4753; background:#ebe7df }
+    }
+    #cancel:active:enabled + svg { background:#d9d4ca }
+    #cancel[hidden] + svg { display:none }
+    @media (max-width:768px) {
+      .back-row { padding-inline:clamp(20px,4vw,24px) }
+      .panel { padding-block:16px 56px }
+      h1 { margin-bottom:20px; font-size:24px }
+    }
+    @media (forced-colors:active) {
+      .provider { forced-color-adjust:none }
+      main :focus-visible,#cancel:focus-visible + svg { outline-color:Highlight }
+    }
+  </style>
+  <script defer src="/static/js/moony-auth.js"></script>
+</head>
+<body class="home-page login-page">
+  {% include home-header.html account=true %}
+  <main>
+    <div class="back-row">
+      <button type="button" id="cancel" hidden>돌아가기</button>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none"
+        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2L6 10l8 8"/>
+      </svg>
+    </div>
+    <div class="panel">
+      <h1 id="login-title">로그인</h1>
+      <section class="providers" aria-labelledby="login-title" hidden>
+        <button type="button" id="google" class="provider">
+          <img src="/static/img/login/google-g-web20.png" width="20" height="20" alt="">
+          <span>Google로 로그인</span>
+        </button>
+        <button type="button" id="kakao" class="provider">
+          <img width="224" height="46" alt="">
+          <span class="sr-only">카카오 로그인</span>
+        </button>
+      </section>
+      <p id="pending" role="status" aria-atomic="true"></p>
+      <p id="failure" role="alert"></p>
+      <p id="recovery" hidden></p>
+      <noscript><a href="/">Moony01 홈</a></noscript>
+    </div>
+  </main>
+  {% include footer-enhanced.html %}
+</body>
+</html>

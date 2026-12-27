@@ -61,4 +61,15 @@
 
 @media (max-width: 480px) {
   .home-header__inner { padding-inline: 20px; }
+}{% if include.account %}
+
+.home-header__inner > moony-account {
+  grid-column: 3;
+  justify-self: end;
 }
+
+@media (max-width: 390px) {
+  .home-header__inner { grid-template-columns: minmax(0, 1fr) auto; }
+  .home-header__brand { grid-column: 1; }
+  .home-header__inner > moony-account { grid-column: 2; }
+}{% endif %}

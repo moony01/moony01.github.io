@@ -67,6 +67,7 @@ exclude:
   - package.json
   - package-lock.json
   - scripts
+  - runtime
   - .claude
   - "*.log"
   - vendor
