@@ -4,6 +4,7 @@
 <html lang="{{ page.lang | default: site.lang | default: 'ko' }}">
   <head>
     {% include site-head.html %}
+    <script defer src="/static/js/moony-auth.js"></script>
   </head>
   <body class="subpage{% if page.body_class %} {{ page.body_class }}{% endif %}">
     {% include cross-site-nav.html %}

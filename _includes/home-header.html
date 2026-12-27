@@ -5,6 +5,7 @@
        aria-label="{{ header_brand_name }} 홈" data-label-en="{{ header_brand_name }} home">
       <img src="{{ site.data.branding.logo | escape }}" alt="" width="28" height="28">
       <span>{{ header_brand_name }}</span>
-    </a>
+    </a>{% if include.account %}
+    <moony-account data-moony-auth></moony-account>{% endif %}
   </div>
 </header>
