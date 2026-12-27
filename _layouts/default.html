@@ -5,13 +5,16 @@
   <head>
     {% include site-head.html %}
     <script defer src="/static/js/moony-auth.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+    <link rel="stylesheet" href="{{ site.data.branding.header_font_stylesheet | escape }}">
+    <style>{% include home-header.css account=true %}</style>
   </head>
   <body class="subpage{% if page.body_class %} {{ page.body_class }}{% endif %}">
-    {% include cross-site-nav.html %}
+    {% include home-header.html account=true %}
 
     <main class="subpage-main">
       {% unless page.hide_subpage_hero %}
-      {% include subpage-hero.html %}
+      {% include subpage-search.html %}
       {% endunless %}
       {{ content }}
     </main>

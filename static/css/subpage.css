@@ -15,86 +15,12 @@ body.subpage {
 }
 
 /* ==========================================================================
-   SUBPAGE HERO (Sidebar-style header)
+   SUBPAGE SEARCH
    ========================================================================== */
-.subpage-hero {
-  width: 100%;
-  background: linear-gradient(135deg, #fafafa 0%, #f3f4f6 100%);
-  border-bottom: 1px solid var(--home-border, #e2e8f0);
-}
-
-.subpage-hero__inner {
+.subpage-search {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 32px var(--home-gutter, clamp(16px, 3vw, 40px)) 24px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 16px 24px;
-}
-
-.subpage-hero__logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  overflow: hidden;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  flex-shrink: 0;
-}
-
-.subpage-hero__logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.subpage-hero__title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--home-text-dark, #1a202c);
-  text-decoration: none;
-}
-
-.subpage-hero__title:hover {
-  color: var(--home-primary, #7c3aed);
-}
-
-.subpage-hero__desc {
-  font-size: 13px;
-  color: var(--home-text-muted, #718096);
-  margin: 0;
-  flex: 1;
-  min-width: 200px;
-}
-
-.subpage-hero__social {
-  display: flex;
-  gap: 12px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.subpage-hero__social a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  color: var(--home-text-muted, #718096);
-  background: #fff;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: all 0.2s ease;
-}
-
-.subpage-hero__social a:hover {
-  color: var(--home-primary, #7c3aed);
-  background: rgba(124, 58, 237, 0.08);
+  padding: 16px var(--home-gutter, clamp(16px, 3vw, 40px)) 0;
 }
 
 .subpage-hero__search {
@@ -142,6 +68,7 @@ body.subpage {
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  height: auto;
   max-height: 320px;
   overflow-y: auto;
 }
@@ -163,6 +90,12 @@ body.subpage {
 
 #results-container-subpage a:hover {
   background: var(--home-bg-light, #fafafa);
+}
+
+@media (max-width: 768px) {
+  .subpage-hero__search {
+    width: 100%;
+  }
 }
 
 /* ==========================================================================
@@ -1794,99 +1727,6 @@ body.portfolio-hub .footer-enhanced {
 
   .portfolio-case-row__tag {
     justify-self: start;
-  }
-}
-
-.subpage-hero__banner {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  background: linear-gradient(135deg, #7c3aed 0%, #667eea 100%);
-  border-radius: 10px;
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.subpage-hero__banner:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
-}
-
-.subpage-hero__banner-icon {
-  width: 32px;
-  height: 32px;
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.subpage-hero__banner-icon img {
-  width: 20px;
-  height: 20px;
-}
-
-.subpage-hero__banner-text {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.subpage-hero__banner-badge {
-  font-size: 9px;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.2);
-  padding: 2px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.subpage-hero__banner-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: #fff;
-}
-
-.subpage-hero__banner-arrow {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.8);
-}
-
-.subpage-hero__divider {
-  display: none;
-}
-
-/* Responsive */
-@media (min-width: 769px) and (max-width: 1024px) {
-  .subpage-hero__inner {
-    padding-right: calc(var(--home-gutter, clamp(16px, 3vw, 40px)) + 72px);
-  }
-}
-
-@media (max-width: 768px) {
-  .subpage-hero__inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .subpage-hero__desc {
-    order: 3;
-    min-width: auto;
-  }
-
-  .subpage-hero__search {
-    width: 100%;
-    order: 4;
-  }
-
-  .subpage-hero__banner {
-    width: 100%;
-    order: 5;
   }
 }
 
