@@ -1,0 +1,169 @@
+--- a/edge.mjs
++++ b/edge.mjs
+@@ -21,6 +21,9 @@
+     return text?JSON.parse(text):null
+   }
+   return {
++    face(operation,p_sid,p_version,p_input,p_return) {
++      return rpc('moony121_face',{operation,p_sid,p_version,p_input,p_return})
++    },
+     comments(operation,p_input,p_sid,p_version) {
+       return rpc('moony95_sgt',{operation,p_input,p_sid,p_version})
+     },
+--- a/index.mjs
++++ b/index.mjs
+@@ -9,7 +9,19 @@
+ // Keep the existing database's ko/en UI locale. The separate return language
+ // travels only with a server-created transaction and a fixed destination.
+ const tag = (lang, nonce) => 'sgt:' + lang + ':' + nonce
++const kpopLanguages = 'ko en de es fr id ja nl pl pt ru tr uk vi zh'.split(' ')
++const faceLanguages = new Map([
++  ['kpopface',kpopLanguages],
++  ['face-kpopface',kpopLanguages],
++  ['face-sanggyeonrye-test',languages]
++])
++const faceTag = (app,lang,attempt) => app + ':' + lang + ':' + attempt
+ function context(attempt) {
++  const face = /^(kpopface|face-kpopface|face-sanggyeonrye-test):([a-z]{2}):([\w-]{43})$/.exec(attempt)
++  if (face && faceLanguages.get(face[1]).includes(face[2])) {
++    const lang = face[2]
++    return {lang, nonce:face[3], path:'/' + face[1].replace(/^face-/,'') + '/' + (lang === 'ko' ? '' : lang + '/')}
++  }
+   const match = /^sgt:(ko|en|ja|zh|vi|id):([\w-]{43})$/.exec(attempt)
+   if (match) return {lang:match[1], path:destination(match[1]), nonce:match[2]}
+ }
+@@ -36,6 +48,9 @@
+   'POST login',
+   'POST login-return',
+   'POST comments',
++  'GET face-results',
++  'POST face-results',
++  'POST face-results/delete',
+   'POST logout',
+   'POST profile/open',
+   'POST profile',
+@@ -254,6 +269,24 @@
+       id = readCookie(req, flowKey, binding)
+     const member = await active(sid)
+     const version = req.headers.get('x-moony-session')
++    if (name === 'face-results' || name === 'face-results/delete') {
++      check(member && !member.attempt && version === member.version)
++      check(!req.headers.has('origin') || req.headers.get('origin') === origin)
++      const operation = !body ? 'list' : name === 'face-results' ? 'save' : 'delete'
++      const proof = req.headers.get('x-moony-face-return')
++      let correlation = null
++      if (operation === 'save') exact(body, 'testId', 'completionId', 'resultType', 'displayName')
++      if (operation === 'delete') exact(body, 'testId', 'completionId')
++      if (body) check(Object.values(body).every(value => typeof value === 'string'), 400)
++      if (proof !== null) {
++        check(operation === 'save' && /^[a-z]{2}:[\w-]{43}$/.test(proof), 400)
++        const [lang, attempt] = proof.split(':')
++        const app = 'face-' + body.testId
++        check(faceLanguages.get(app)?.includes(lang), 400)
++        correlation = marker(sid, version, faceTag(app, lang, attempt))
++      }
++      return json(await db.face(operation, sid, version, body || {}, correlation), version)
++    }
+     if (route === 'POST comments') {
+       const args = commentInput(req, body, member, version)
+       return json(await db.comments(body.operation, args, member ? sid : null, member ? version : null))
+@@ -268,6 +301,16 @@
+       }
+       return json({loginCompleted:completed})
+     }
++    if (route === 'GET session' && member && req.headers.has('x-moony-face-return')) {
++      // A previously guest document (including BFCache) may become a member
++      // only for its own verified return. The RPC consumes the proof on save.
++      const proof = 'face-' + req.headers.get('x-moony-face-return')
++      check(context(proof) && member.nickname && !member.attempt)
++      const key = marker(sid, member.version, proof)
++      const row = await query(`select * from home89.flow where id=$1 and sid is not distinct from $2
++      and expires>clock_timestamp()`, [key, null])
++      check(row?.attempt === 'return')
++    }
+     if (route === 'GET session')
+       return member ? json({ user: { id: member.uid }, nickname: member.nickname }, member.version) : guest()
+     if (route === 'GET profile' || route === 'GET profile/setup') {
+@@ -306,10 +349,12 @@
+         exact(body, 'provider', 'app', 'lang')
+         check(parties.has(body.provider) && (
+           (body.app === 'home' && ['ko', 'en'].includes(body.lang)) ||
+-          (body.app === app && languages.includes(body.lang))
++          (body.app === app && languages.includes(body.lang)) ||
++          faceLanguages.get(body.app)?.includes(body.lang)
+         ), 400)
+       }
+       const sgt = !link && body.app === app
++      const face = !link && faceLanguages.has(body.app)
+       const handle = random(),
+         attempt = link ? null : random(),
+         bound = link ? binding : random()
+@@ -320,8 +365,8 @@
+         flowId,
+         link ? sid : null,
+         link ? body.first : body.provider,
+-        link ? member.lang : sgt && body.lang !== 'ko' ? 'en' : body.lang,
+-        sgt ? tag(body.lang, attempt) : attempt,
++        link ? member.lang : (sgt || face) && body.lang !== 'ko' ? 'en' : body.lang,
++        face ? faceTag(body.app, body.lang, attempt) : sgt ? tag(body.lang, attempt) : attempt,
+       ])
+       // A history entry can cancel only its own link after browser Back.
+       // The marker is not a session or a bearer credential.
+--- a/profile.js
++++ b/profile.js
+@@ -184,6 +184,10 @@
+   const editor=get('.editor'), input=get('input'),back=get('#back'),save=get('#save')
+   const error=get('#alert')
+   const providers=get('#providers'), link=get('#link-google'), status=get('#google-state')
++  const results=setup ? null : profileResults({
++    root, request, session:()=>version, language:()=>lang, invalidate,
++    active:()=>loaded && !closed && !stale && !document.hidden,
++  })
+   function showLink(state, hint=''){
+     googleLink=state
+     providers.hidden=setup || stale || !['available','linked'].includes(state)
+@@ -243,6 +247,7 @@
+   }
+   function dispose(){
+     closed=true
++    results?.clear()
+     ctrl.abort()
+     channel?.close()
+     input.value=''
+@@ -258,6 +263,7 @@
+   function invalidate(){
+     if(closed||stale)return
+     stale=true
++    results?.clear()
+     input.value=''
+     providers.hidden=get('section').hidden=save.hidden=true
+     error.textContent=t('계정 상태가 바뀌었습니다. 돌아가서 다시 확인해 주세요.','アカウントの状態が変わりました。戻ってご確認ください。','Account changed or expired. Go back and check your profile.')
+@@ -305,6 +311,7 @@
+       loaded=true
+       save.hidden=get('section').hidden=false
+       showLink(data.googleLink,resultHint)
++      results?.refresh(location.hash==='#test-results')
+       if(resultHint&&!providers.hidden)status.focus()
+       else if(root.activeElement===get('h1')||document.activeElement===document.body)input.focus()
+     }catch(e){fail(e)}
+@@ -330,12 +337,18 @@
+       const state=await request('profile/open',setup?{attempt}:{},version)
+       if(!busy&&(state.version!==version||state.data.revision!==revision))invalidate()
+       else if(!busy&&!closed&&!stale&&state.data.googleLink!==googleLink)showLink(state.data.googleLink)
+-    }catch(e){if(!busy&&[401,403,409].includes(e.status))invalidate()}
++      if(!busy)results?.refresh()
++    }catch(e){
++      if(!busy&&[401,403,409].includes(e.status))invalidate()
++      else if(!busy)results?.refresh()
++    }
+   }
+   if(channel)channel.onmessage=event=>event.data==='invalidate'?invalidate():check()
+   window.addEventListener('moony:logout',invalidate,options)
+   window.addEventListener('focus',check,options)
+-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()},options)
++  document.addEventListener('visibilitychange',()=>{if(document.hidden)results?.clear();else check()},options)
++  const timer=setInterval(()=>{if(!document.hidden)check()},60000)
++  ctrl.signal.addEventListener('abort',()=>clearInterval(timer))
+   window.addEventListener('pageshow',event=>{
+     if(event.persisted&&linking)location.reload()
+   },options)
