@@ -2,13 +2,26 @@
   'use strict';
   if (window.MoonyAuth) return;
   const app = 'home';
-  const languages = {home: ['ko', 'en']};
+  const kpopLanguages = 'ko en de es fr id ja nl pl pt ru tr uk vi zh'.split(' ');
+  const languages = {
+    home: ['ko', 'en'],
+    kpopface: kpopLanguages,
+    'face-kpopface': kpopLanguages,
+    'face-sanggyeonrye-test': 'ko en ja zh vi id'.split(' ')
+  };
   const folder = location.pathname.split('/')[1];
   const loginPage = ['/login/', '/login/index.html'].includes(location.pathname);
   const intermediate = folder === 'auth' || loginPage;
   const pageKey = 'moony.login-page.v1';
   const ttl = 10 * 60 * 1000;
-  const pathFor = () => '/';
+  const pathFor = (target, language) => target === 'home' ? '/' :
+    '/' + target.replace(/^face-/, '') + '/' + (language === 'ko' ? '' : language + '/');
+  // Account sign-in returns to the localized test without a save handoff.
+  const kpopLang = folder === 'kpopface' && document.querySelector('[data-moony-auth="kpopface"]') &&
+    kpopLanguages.find(language => {
+      const path = pathFor('kpopface', language);
+      return location.pathname === path || location.pathname === path + 'index.html';
+    });
   const validId = id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id);
   const fresh = expires => Number.isSafeInteger(expires) && expires > Date.now() && expires <= Date.now() + ttl;
   const ownTab = () => window === window.top && !window.opener && !document.wasDiscarded;
@@ -29,7 +42,8 @@
     } catch { /* No matching tab or storage. */ }
   }
   const entry = loginPage ? pageContext() : undefined;
-  const lang = entry?.lang || (document.documentElement.lang === 'en' ? 'en' : 'ko');
+  const faceLogin = entry?.app.startsWith('face-');
+  const lang = entry ? (entry.lang === 'ko' ? 'ko' : 'en') : (document.documentElement.lang === 'en' ? 'en' : 'ko');
   const listeners = new Set();
   const guest = Object.freeze({user: null});
   let current = guest, version, pending, generation = 0, known = false;
@@ -94,6 +108,9 @@
   }
 
   function reset() {
+    if (current.user) try {
+      for (const id of ['kpopface','sanggyeonrye-test']) sessionStorage.removeItem('moony.face.v1.' + id);
+    } catch { /* Storage is optional. */ }
     generation++;
     pending = null;
     publish(null);
@@ -112,7 +129,8 @@
     try {
       const id = crypto.randomUUID();
       const expires = Date.now() + ttl;
-      window.sessionStorage.setItem(pageKey, JSON.stringify({id, app, lang, path: '/', provider, expires}));
+      window.sessionStorage.setItem(pageKey, JSON.stringify({id, app: kpopLang ? 'kpopface' : app,
+        lang: kpopLang || lang, path: kpopLang ? pathFor('kpopface', kpopLang) : '/', provider, expires}));
       target += '#' + id;
     } catch { /* The sign-in page can also start directly. */ }
     location.assign(target);
@@ -125,9 +143,20 @@
     if (leaving || current.user || document.getElementById?.(provider)?.disabled) throw Error('Login unavailable');
     leaving = true;
     try {
-      const {data} = await request('login', {provider, app, lang});
+      const {data} = await request('login', entry ?
+        {provider, app: entry.app, lang: entry.lang} : {provider, app, lang});
       if (data.url !== '/auth/oauth/start') throw Error('Unexpected issuer');
-      try {
+      if (faceLogin) {
+        // Keep this tab's result separate from the SGT reply handoff. Only
+        // the standard setup hint needs to reach the first-time editor.
+        const key = 'moony.face.v1.' + entry.app.slice(5);
+        const record = JSON.parse(sessionStorage.getItem(key));
+        if (record?.id !== entry.id || !fresh(record.expires) || !validAttempt(data.attempt) || !ownTab())
+          throw Error('Expired result');
+        sessionStorage.setItem(key, JSON.stringify({...record, attempt: data.attempt}));
+        sessionStorage.setItem(returnKey, JSON.stringify({app, lang, attempt: data.attempt}));
+        sessionStorage.removeItem(pageKey);
+      } else try {
         window.sessionStorage.removeItem(returnKey);
         if (validAttempt(data.attempt) && ownTab()) {
           window.sessionStorage.setItem(returnKey, JSON.stringify({app, lang, attempt: data.attempt}));
@@ -207,7 +236,10 @@
     cancel.hidden = false;
     cancel.onclick = () => {
       if (leaving) return;
-      location.replace('/');
+      if (entry) {
+        try { sessionStorage.removeItem(pageKey); } catch { /* App checks expiry. */ }
+        location.replace(entry.path);
+      } else location.replace('/');
     };
     doc.addEventListener('keydown', event => {
       if (event.key === 'Escape' && !event.isComposing) cancel.click();

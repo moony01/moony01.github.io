@@ -1,0 +1,14 @@
+CREATE ROLE anon NOLOGIN;
+CREATE ROLE authenticated NOLOGIN;
+CREATE ROLE service_role NOLOGIN;
+CREATE ROLE authenticator LOGIN NOINHERIT;
+GRANT anon,authenticated TO authenticator;
+CREATE SCHEMA auth;
+CREATE TABLE auth.users(id uuid PRIMARY KEY,email_confirmed_at timestamptz,banned_until timestamptz,deleted_at timestamptz,is_anonymous boolean DEFAULT false);
+CREATE TABLE auth.identities(user_id uuid, provider text,provider_id text,identity_data jsonb);
+CREATE SCHEMA moony84_private;
+CREATE TABLE moony84_private.profiles(uid uuid, scope text, nickname text, revision integer);
+INSERT INTO auth.users VALUES (md5('fixture')::uuid,now(),null,null,false);
+INSERT INTO auth.identities VALUES (md5('fixture')::uuid,'google','101','{"sub":"101"}');
+INSERT INTO moony84_private.profiles(uid,scope,nickname,revision) VALUES (md5('fixture')::uuid,'live','기존 회원',4);
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT EXECUTE ON FUNCTIONS TO anon,authenticated,service_role;
