@@ -213,7 +213,7 @@
       const id = crypto.randomUUID(), expires = Date.now()+ttl, lang = slot.lang;
       sessionStorage.setItem(key(test),JSON.stringify({id,expires,lang,origin:'login',completionId,result}));
       sessionStorage.setItem(pageKey,JSON.stringify({id,expires,lang,app:'face-'+test,path:pathFor(test,lang)}));
-      location.assign('/login/#'+id);
+      location.assign('/login/?v=face161#'+id);
     } catch {
       remove(test,completionId);
       return state('failed');

@@ -10,6 +10,8 @@
     'face-sanggyeonrye-test': 'ko en ja zh vi id'.split(' ')
   };
   const folder = location.pathname.split('/')[1];
+  // Use a fresh document as well as a fresh script for the two test handoffs.
+  const testLogin = '/login/?v=face161';
   const loginPage = ['/login/', '/login/index.html'].includes(location.pathname);
   const intermediate = folder === 'auth' || loginPage;
   const pageKey = 'moony.login-page.v1';
@@ -30,14 +32,14 @@
   // into this history entry so reload works but a pasted /login/ starts fresh.
   function pageContext() {
     try {
-      if (!ownTab() || location.search) return;
+      if (!ownTab() || (location.search && location.pathname + location.search !== testLogin)) return;
       const id = location.hash ? location.hash.slice(1) : window.history.state?.moonyLogin;
       if (!validId(id)) return;
       const entry = JSON.parse(window.sessionStorage.getItem(pageKey));
       if (entry?.id !== id || typeof entry.app !== 'string' || !Object.hasOwn(languages, entry.app) ||
           !languages[entry.app].includes(entry.lang) || pathFor(entry.app, entry.lang) !== entry.path ||
-          !fresh(entry.expires)) return;
-      if (location.hash) window.history.replaceState({moonyLogin: id}, '', '/login/');
+          !fresh(entry.expires) || (location.search && entry.app === app)) return;
+      if (location.hash) window.history.replaceState({moonyLogin: id}, '', location.search ? testLogin : '/login/');
       return entry;
     } catch { /* No matching tab or storage. */ }
   }
@@ -125,7 +127,7 @@
   function openLogin(provider) {
     if (leaving || current.user || loginPage) return;
     leaving = true;
-    let target = '/login/';
+    let target = kpopLang ? testLogin : '/login/';
     try {
       const id = crypto.randomUUID();
       const expires = Date.now() + ttl;

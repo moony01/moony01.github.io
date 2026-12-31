@@ -133,7 +133,7 @@ const error=()=>Response.json({error:'unavailable'},{status:503})
 const tab=w=>JSON.stringify(w.sessionStorage)
 async function picker(b,w,result){
   await w.MoonyFaceResults.login(result)
-  assert.match(w.target,/^\/login\/#[-a-f0-9]+$/)
+  assert.match(w.target,/^\/login\/\?v=face161#[-a-f0-9]+$/)
   const login=page(b,w.target,w,(await (await b.req('/auth/sign-in')).text()))
   login.run(source('moony-auth.js'))
   return login
@@ -542,10 +542,13 @@ if(existsSync('login.html')){
       async function open(app){
         app.action.click()
         await waitFor(()=>app.w.target)
-        assert.match(app.w.target,/^\/login\/#[-a-f0-9]+$/)
+        assert.match(app.w.target,/^\/login\/\?v=face161#[-a-f0-9]+$/)
         assert.ok(!tab(app.w).includes('probability')&&!tab(app.w).includes('percent'))
         const login=page(b,app.w.target,app.w,source('login.html'),false)
+        assert.equal(login.document.querySelector('script[src*="moony-auth.js"]').getAttribute('src'),
+          '/static/js/moony-auth.js?v=124a12afe6d8')
         login.run(source('moony-auth.js'))
+        assert.equal(login.location.href,origin+'/login/?v=face161')
         return login
       }
       const one=await open(guest)
@@ -1044,8 +1047,15 @@ test('17 ordinary K-pop header login/cancel returns to the fixed locale without 
     const x=data(w.MoonyFaceResults)
     assert.equal((await w.MoonyFaceResults.save(x)).status,'guest')
     account.shadowRoot.querySelector('#account').click()
-    assert.match(w.target,/^\/login\/#/)
-    const login=page(b,w.target,w,existsSync('login.html')?source('login.html'):await (await b.req('/auth/sign-in')).text(),false)
+    assert.match(w.target,/^\/login\/\?v=face161#/)
+    const html=existsSync('login.html')?source('login.html'):await (await b.req('/auth/sign-in')).text()
+    for (const query of ['', '?v=unknown', '?v=face161&next=anything']) {
+      const probe=page(b,w.target.replace('?v=face161',query),w,html,false)
+      probe.run(source('moony-auth.js'))
+      probe.document.getElementById('cancel').click()
+      assert.equal(probe.target,query ? '/' : path)
+    }
+    const login=page(b,w.target,w,html,false)
     login.run(source('moony-auth.js'))
     if(mode==='picker'){
       login.document.getElementById('cancel').click()
