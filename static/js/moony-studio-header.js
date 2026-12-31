@@ -1,8 +1,8 @@
 ---
 layout: null
 ---
-{% capture header_markup %}{% include home-header.html %}{% endcapture -%}
-{% capture header_styles %}{% include home-header.css %}{% endcapture -%}
+{% capture header_markup %}{% include home-header.html account=true %}{% endcapture -%}
+{% capture header_styles %}{% include home-header.css account=true %}{% endcapture -%}
 (() => {
   const tag = 'moony-studio-header';
   if (!window.customElements || !HTMLElement.prototype.attachShadow || customElements.get(tag)) return;
@@ -19,6 +19,8 @@ layout: null
 
       const template = document.createElement('template');
       template.innerHTML = markup;
+      const account = template.content.querySelector("moony-account");
+      if (this.dataset.moonyAuth) account.dataset.moonyAuth = this.dataset.moonyAuth;
       const brand = template.content.querySelector('.home-header__brand');
       const logo = brand.querySelector('img');
       brand.href = new URL(brand.getAttribute('href'), location.origin).href;
