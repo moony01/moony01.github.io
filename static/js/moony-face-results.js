@@ -58,7 +58,16 @@
   // A different tab may have changed the cookie before the first save.
   // Use the header only as a veto. The server always determines ownership.
   let viewer;
-  window.MoonyAuth?.subscribe?.(({user}) => { viewer = user?.id ?? null; });
+  window.MoonyAuth?.subscribe?.(({user}) => {
+    viewer = user?.id ?? null;
+    // The header may publish a temporary guest before the next member.
+    // Keep the first identity and retire the result synchronously on switch.
+    if (!viewer) return;
+    for (const slot of slots.values()) {
+      if (slot.viewer && slot.viewer !== viewer) { clear(); return; }
+      if (slot.viewer === undefined) slot.viewer = viewer;
+    }
+  });
   function clear() {
     generation++;
     version = undefined;
@@ -102,6 +111,7 @@
       clear();
       return;
     }
+    if (slot && user) slot.viewer = user.id;
     version = revision;
     return revision;
   }

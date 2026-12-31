@@ -725,6 +725,107 @@ if(existsSync('login.html')){
       assert.equal(root.querySelector('#test-results article time').previousElementSibling.textContent,expected)
     })
   }
+  // A remains open in a normal tab. Only the synthetic service's cookie jar
+  // changes. Dispatch focus, without pagehide, logout events or a broadcast.
+  const races=['delay','failure','late-session','late-post','late-first']
+  for(const testId of [k,s]) for(const mode of races){
+    test(testId+' header confirms B before result check: '+mode,async()=>{
+      const tabBrowser=browser(), aReader=browser()
+      const subject=String(3100+(testId===k?0:20)+races.indexOf(mode))
+      const {headers}=await tabBrowser.login(subject)
+      await aReader.login(subject)
+      const app=appPage(tabBrowser,testId)
+      const {w}=app
+      const oldUser=(await w.MoonyAuth.session()).user.id
+      const visible=()=>({
+        title:!!app.title.textContent.trim(),
+        photo:!!w.document.querySelector('#face-image[src],#analyzing-image[src^="data:"]'),
+        action:!app.action.hidden||!!w.document.querySelector('a[href="/auth/profile#test-results"]'),
+        status:!!app.status.textContent.trim(),
+        area:w.document.getElementById('result-area').style.display!=='none'
+      })
+      const held=Promise.withResolvers(), current=Promise.withResolvers()
+      let afterSwitch=false, holdingA=false, checkingB=false, deliveredA=false, deliveredB=false
+      const restore=change(w,async(url,options,send)=>{
+        // The two real callers have different RequestInit: the header sets
+        // method GET explicitly and the result client uses the fetch default.
+        const session=url==='/auth/session' && !options.method
+        const save=url===api && !!options.body
+        if(afterSwitch && session){
+          checkingB=true
+          const reply=await current.promise
+          deliveredB=true
+          return reply
+        }
+        const response=await send()
+        if(!afterSwitch && ((mode==='late-first' && session) ||
+            (mode==='late-post' && save) || (mode==='late-session' && session && app.requests.length))){
+          // Hold a real, completed response from A. No retry is synthesized.
+          holdingA=true
+          await held.promise
+          deliveredA=true
+        }
+        if(mode==='failure' && save && !afterSwitch) throw Error('lost acknowledgement')
+        return response
+      })
+      await app.complete()
+      if(mode.startsWith('late-')) await waitFor(()=>holdingA)
+      else if(mode==='failure') await waitFor(()=>!app.action.hidden&&!app.action.disabled)
+      else await waitFor(()=>app.status.textContent.includes('저장했어요'))
+      const initial=visible()
+      assert.ok(initial.title && initial.photo && initial.area)
+      if(!holdingA) assert.ok(initial.action)
+      const before=await aReader.list()
+      const posts=app.requests.length
+      assert.equal(posts,mode==='late-first'?0:1)
+      assert.equal(before.results.length,posts)
+      await tabBrowser.req('/auth/logout',{},headers)
+      await tabBrowser.login(String(Number(subject)+100))
+      const nextUser=(await (await tabBrowser.req('/auth/session')).json()).user.id
+      assert.ok(nextUser && oldUser!==nextUser)
+      const counts=async id=>(await db.query(`select
+        (select count(*)::int from home89.face_results where uid=$1) as rows,
+        (select count(*)::int from home89.face_receipts where uid=$1) as receipts`,[id])).rows[0]
+      assert.deepEqual(await counts(oldUser),{rows:posts,receipts:posts})
+      assert.deepEqual(await counts(nextUser),{rows:0,receipts:0})
+      let atB,flash=false
+      const observer=new w.MutationObserver(()=>{
+        if(atB && Object.values(visible()).some(Boolean))flash=true
+      })
+      observer.observe(w.document.body,{attributes:true,childList:true,subtree:true,characterData:true})
+      const unsubscribe=w.MoonyAuth.subscribe(({user})=>{
+        if(user?.id===nextUser && !atB) atB=visible()
+      })
+      afterSwitch=true
+      w.dispatchEvent(new w.Event('focus'))
+      await waitFor(()=>atB && checkingB)
+      const during=visible()
+      held.resolve()
+      if(holdingA) await waitFor(()=>deliveredA)
+      await delay(40)
+      const late=visible()
+      current.resolve(mode==='delay'?await tabBrowser.req('/auth/session'):error())
+      await waitFor(()=>deliveredB)
+      await delay(40)
+      const final=visible()
+      restore()
+      unsubscribe()
+      observer.disconnect()
+      const a=await counts(oldUser), b=await counts(nextUser)
+      assert.deepEqual(await aReader.list(),before)
+      assert.deepEqual(await tabBrowser.list(),{results:[]})
+      const flags=view=>Object.values(view).map(Number).join('')
+      console.log('EVIDENCE e3101',testId,mode,'initial='+flags(initial),'atB='+flags(atB),
+        'during='+flags(during),'late='+flags(late),'final='+flags(final),'flash='+Number(flash),
+        'extraPOST='+(app.requests.length-posts),'A='+posts+'->'+a.rows,'B=0->'+b.rows,'Breceipts='+b.receipts)
+      assert.deepEqual(a,{rows:posts,receipts:posts})
+      assert.deepEqual(b,{rows:0,receipts:0})
+      assert.equal(app.requests.length,posts)
+      assert.ok(!w.target)
+      for(const view of [atB,during,late,final])assert.equal(flags(view),'00000')
+      assert.equal(flash,false)
+    })
+  }
   for(const mode of ['cancel','success'])test('SGT comment editor login '+mode+': reply, original draft and result handoffs stay separate',async()=>{
     const b=browser()
     const watch=(url,o,next)=>{

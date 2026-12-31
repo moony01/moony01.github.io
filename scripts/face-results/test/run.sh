@@ -21,7 +21,7 @@ cleanup(){
 trap cleanup EXIT
 case ${1:-core} in
   core|schema) expected=26 ;;
-  integrated) expected=38 ;;
+  integrated) expected=48 ;;
   *) echo 'Usage: run.sh [core|schema|integrated]' >&2; exit 2 ;;
 esac
 if [[ ${1:-} == integrated || ${1:-} == schema ]]; then
